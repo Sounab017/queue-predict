@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueueWell — Hospital Queue Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="pulse-line" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">✚</span>
+    <span class="brand-name">QueueWell</span>
+  </div>
+  <div class="user-box" id="userBox" hidden>
+    <span id="userGreeting"></span>
+    <button class="link-btn" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- AUTH VIEW -->
+  <section id="view-auth" class="view">
+    <div class="auth-wrap">
+      <div class="auth-copy">
+        <p class="eyebrow">Outpatient queue, made visible</p>
+        <h1>Know exactly<br>how long the<br>wait really is.</h1>
+        <p class="auth-sub">Join a department's queue from your phone, get a real token, and watch your position update — no more standing at the counter guessing.</p>
+      </div>
+
+      <div class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" id="tabLogin" role="tab" aria-selected="true">Log in</button>
+          <button class="tab" id="tabSignup" role="tab" aria-selected="false">Sign up</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label>Email
+            <input type="email" id="loginEmail" required placeholder="you@example.com">
+          </label>
+          <label>Password
+            <input type="password" id="loginPassword" required placeholder="••••••••">
+          </label>
+          <p class="form-error" id="loginError" hidden></p>
+          <button type="submit" class="btn btn-primary">Log in</button>
+        </form>
+
+        <form id="signupForm" class="auth-form" hidden>
+          <label>Full name
+            <input type="text" id="signupName" required placeholder="Anika Sharma">
+          </label>
+          <label>Email
+            <input type="email" id="signupEmail" required placeholder="you@example.com">
+          </label>
+          <label>Password
+            <input type="password" id="signupPassword" required placeholder="At least 6 characters">
+          </label>
+          <p class="form-error" id="signupError" hidden></p>
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW (select service/location + join queue) -->
+  <section id="view-dashboard" class="view" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Step 1 of 2</p>
+      <h2>Where do you need to be seen?</h2>
+      <p class="muted">Pick a department and a branch. We'll hand you a token and start tracking your place in line.</p>
+    </div>
+
+    <form id="joinForm" class="join-grid card">
+      <label>Department
+        <select id="serviceSelect" required>
+          <option value="" disabled selected>Select a department</option>
+          <option value="General OPD" data-avg="6">General OPD</option>
+          <option value="Cardiology" data-avg="12">Cardiology</option>
+          <option value="Orthopedics" data-avg="9">Orthopedics</option>
+          <option value="Pediatrics" data-avg="7">Pediatrics</option>
+          <option value="Dermatology" data-avg="8">Dermatology</option>
+          <option value="Radiology / Scans" data-avg="15">Radiology / Scans</option>
+        </select>
+      </label>
+
+      <label>Branch / Location
+        <select id="locationSelect" required>
+          <option value="" disabled selected>Select a branch</option>
+          <option value="Main Building — Ground Floor">Main Building — Ground Floor</option>
+          <option value="Main Building — 2nd Floor">Main Building — 2nd Floor</option>
+          <option value="East Wing Annex">East Wing Annex</option>
+        </select>
+      </label>
+
+      <div class="join-info" id="deptPreview" hidden>
+        <span class="dot"></span>
+        <span id="deptPreviewText"></span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-wide">Join queue &amp; generate token</button>
+    </form>
+
+    <div class="queue-peek" id="queuePeek">
+      <p class="peek-label">Live snapshot right now</p>
+      <div class="peek-grid" id="peekGrid"></div>
+    </div>
+  </section>
+
+  <!-- QUEUE / TOKEN VIEW -->
+  <section id="view-queue" class="view" hidden>
+    <div class="section-head">
+      <p class="eyebrow" id="queueDeptLine">Department</p>
+      <h2>Your place in line</h2>
+    </div>
+
+    <div class="stub-wrap">
+      <div class="ticket-stub" id="ticketStub">
+        <div class="stub-top">
+          <span class="stub-label">Token</span>
+          <span class="stub-token" id="tokenNumber">—</span>
+        </div>
+        <div class="stub-perf" aria-hidden="true"></div>
+        <div class="stub-bottom">
+          <div class="stub-row">
+            <span>People ahead</span>
+            <strong id="peopleAhead">—</strong>
+          </div>
+          <div class="stub-row">
+            <span>Estimated wait</span>
+            <strong id="estWait">—</strong>
+          </div>
+          <div class="stub-row">
+            <span>Avg. service time</span>
+            <strong id="avgService">—</strong>
+          </div>
+          <div class="stub-row">
+            <span>Issued at</span>
+            <strong id="issuedAt">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-col">
+        <div class="banner" id="turnBanner" hidden>
+          <strong>You're almost up.</strong> Please make your way to the counter.
+        </div>
+
+        <div class="live-status card">
+          <p class="peek-label">Live queue status</p>
+          <div class="status-track">
+            <div class="status-fill" id="statusFill"></div>
+          </div>
+          <p class="status-note" id="statusNote">Waiting for updates…</p>
+        </div>
+
+        <button class="btn btn-ghost btn-wide" id="leaveBtn">Cancel / leave queue</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
